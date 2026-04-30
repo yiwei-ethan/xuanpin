@@ -1,0 +1,478 @@
+# ==================== 跨境电商选品决策系统配置 ====================
+
+# -------------------- 通用配置 --------------------
+general:
+  exchange_rate: 7.3          # 人民币兑美元汇率
+  initial_state_defaults:     # 初始状态填充值
+    market_metrics: {}
+    market_score: 0
+    market_decision: ""
+    market_opportunities: []
+    market_risks: []
+    pain_points: {}
+    spec_gap: {}
+    recommended_spec: {}
+    recommended_price: 0.0
+    differentiation: []
+    procurement_cost: 0.0
+    head_freight: 0.0
+    profit_scenarios: {}
+    unit_margin: 0.0
+    profit_decision: ""
+    risk_level: ""
+    risk_items: []
+    avoidance_plan: {}
+    supplier_list: []
+    selected_supplier: {}
+    final_score: 0
+    final_decision: ""
+    action_items: []
+
+# -------------------- 第一步：市场洞察 --------------------
+market_insight:
+  # 模拟市场数据（演示用）
+  mock_data:
+    monthly_sales: 35000
+    top3_concentration: 0.52
+    new_product_rate: 0.12
+    price_distribution:
+      "$0-15": 0.2
+      "$15-25": 0.55
+      "$25-35": 0.2
+      "$35+": 0.05
+    brand_count: 8
+  scoring:
+    monthly_sales:
+      max_score: 30
+      thresholds:
+        - min: 30000
+          score: 30
+        - min: 10000
+          score: 20
+        - min: 0
+          score: 0
+    top3_concentration:
+      max_score: 25
+      thresholds:
+        - max: 0.30
+          score: 25
+        - max: 0.50
+          score: 15
+        - max: 1.0
+          score: 5
+    new_product_rate:
+      max_score: 25
+      thresholds:
+        - min: 0.20
+          score: 25
+        - min: 0.10
+          score: 15
+        - min: 0
+          score: 5
+    brand_count:
+      max_score: 20
+      thresholds:
+        - min: 5
+          score: 20
+        - min: 3
+          score: 10
+        - min: 0
+          score: 0
+  passing_score: 60           # 市场通过分数线
+
+  # 机会/风险分析阈值
+  analysis:
+    price_band:
+      mid_high_opportunity:    # $25-35区间机会
+        band: "$25-35"
+        max_share: 0.15
+        message: "💡 $25-35中高端价格带产品较少，存在市场空白机会"
+      high_end_opportunity:    # $35+区间机会
+        band: "$35+"
+        max_share: 0.10
+        message: "💡 $35+高端市场竞争较小，适合差异化定位"
+      mainstream_opportunity:  # $15-25区间机会
+        band: "$15-25"
+        min_share: 0.50
+        message: "💡 $15-25主流价格带需求旺盛，市场容量大"
+    competition:
+      high_concentration_risk:
+        min_concentration: 0.50
+        message: "⚠️ 头部品牌集中度高（{pct}%），竞争激烈"
+      low_concentration_opportunity:
+        max_concentration: 0.30
+        message: "💡 市场分散，新品牌进入门槛较低"
+    new_product:
+      high_rate_opportunity:
+        min_rate: 0.20
+        message: "💡 新品渗透率高（{pct}%），市场对创新产品接受度好"
+      low_rate_risk:
+        max_rate: 0.10
+        message: "⚠️ 新品渗透率低（{pct}%），市场趋于饱和"
+    market_size:
+      large_opportunity:
+        min_sales: 50000
+        message: "💡 市场规模大（月销{sales}件），天花板高"
+      small_risk:
+        max_sales: 10000
+        message: "⚠️ 市场规模小（月销{sales}件），增长空间有限"
+    brand_count:
+      many_brands_risk:
+        min_count: 10
+        message: "⚠️ 品牌数量多（{count}个），竞争激烈"
+      few_brands_opportunity:
+        max_count: 5
+        message: "💡 品牌数量少（{count}个），市场尚未充分开发"
+  fallback_messages:
+    default_opportunity: "💡 市场存在一定的发展空间"
+    default_risk: "⚠️ 需要关注产品质量和用户评价"
+
+# -------------------- 第二步：产品挖掘 --------------------
+product_mining:
+  # Mock数据：差评痛点
+  mock_pain_points:
+    厚度不够: 0.62
+    容易卷边: 0.45
+    有异味: 0.38
+    防滑差: 0.31
+  # Mock数据：规格分布
+  mock_spec_gap:
+    "6mm": 0.45
+    "8mm": 0.30
+    "10mm": 0.15
+    "12mm": 0.08
+    "15mm": 0.02
+  # 痛点评分阈值
+  major_pain_threshold: 0.50    # 主要痛点阈值
+  low_share_threshold: 0.10     # 低市场份额阈值
+  # 定价策略
+  pricing:
+    mid_high_strategy:
+      price_band: "$25-35"
+      max_share: 0.25
+      price: 29.99
+      note: "中高端定位，避开$15-25红海"
+    high_end_strategy:
+      price_band: "$35+"
+      max_share: 0.15
+      price: 39.99
+      note: "高端差异化定位"
+    default_strategy:
+      price: 24.99
+      note: "主流市场定价"
+  # 默认推荐规格
+  default_spec:
+    厚度: "12mm"
+    尺寸: "80x180cm"
+    颜色: "深蓝色+灰色"
+    材质: "TPE环保材料"
+    纹理: "双面防滑纹理"
+  # 差异化
+  min_differentiation_count: 2  # 最少差异化卖点数
+  # 附加卖点模板
+  extra_selling_points:
+    - "赠送收纳带（解决收纳痛点，成本$0.8，提升用户体验）"
+    - "通过SGS环保认证，安全无毒"
+
+# -------------------- 第三步：利润测算 --------------------
+profit_calculation:
+  mock_costs:
+    procurement_cost_cny: 16.5     # 采购价（人民币）
+    head_freight_usd: 1.20         # 头程运费（美元）
+  # 费用率
+  commission_rate: 0.15            # 平台佣金率
+  fba_fee: 4.75                    # FBA费用
+  # 三档场景
+  scenarios:
+    conservative:
+      name: "保守场景"
+      ad_ratio: 0.20
+      return_rate: 0.08
+      discount_rate: 0.10
+    neutral:
+      name: "中性场景"
+      ad_ratio: 0.15
+      return_rate: 0.05
+      discount_rate: 0.05
+    optimistic:
+      name: "乐观场景"
+      ad_ratio: 0.10
+      return_rate: 0.03
+      discount_rate: 0.00
+  # 决策阈值
+  decision_thresholds:
+    pass_threshold: 0.20            # >=20% 通过
+    marginal_threshold: 0.15        # >=15% 边缘
+
+# -------------------- 第四步：风险扫描 --------------------
+risk_assessment:
+  # Mock数据：已注册商标
+  registered_trademarks:
+    - "manduka"
+    - "lululemon"
+    - "gaiam"
+    - "jade yoga"
+    - "prana"
+  # 受限类目
+  restricted_categories:
+    - "weapons"
+    - "drugs"
+    - "tobacco"
+    - "alcohol"
+    - "adult products"
+    - "hazardous materials"
+  # 产品认证要求
+  certification_requirements:
+    - product_patterns:
+        - "yoga mat"
+        - "瑜伽垫"
+        - "fitness"
+      certifications:
+        - name: "SGS环保认证"
+          purpose: "证明材料无毒无害"
+          cost: "$500-800"
+          time: "2-3周"
+        - name: "CPSIA认证"
+          purpose: "美国消费品安全"
+          cost: "$300-500"
+          time: "1-2周"
+  # Mock专利数据
+  mock_patents:
+    - product_patterns:
+        - "yoga mat"
+        - "瑜伽垫"
+      patents:
+        - patent_number: "US D912,345 S"
+          patent_type: "外观专利"
+          title: "Yoga Mat with Alignment Lines"
+          similarity: 0.75
+          filing_date: "2020-03-15"
+          status: "active"
+          risk_feature: "对齐线设计和圆角边缘"
+        - patent_number: "US 10,123,456 B2"
+          patent_type: "实用新型"
+          title: "Non-slip Yoga Mat Surface Texture"
+          similarity: 0.45
+          filing_date: "2018-07-20"
+          status: "active"
+          risk_feature: "特定防滑纹理"
+  # 专利相似度阈值
+  patent_thresholds:
+    high_risk: 0.70
+    medium_risk: 0.40
+  # 风险等级判定条件
+  risk_level_rules:
+    critical: "critical_count > 0"
+    high: "high_count > 0 and not avoidance_plan"
+    medium_with_plan: "high_count > 0 and avoidance_plan"
+    medium_general: "medium_count > 0"
+  # 供应链风险
+  supply_chain_risks:
+    tpe_material:
+      material_keywords: ["TPE", "环保"]
+      risk:
+        type: "材料供应"
+        detail: "环保TPE材料供应商相对较少，可能影响供货稳定性"
+        severity: "low"
+        action: "建立2-3家备选供应商"
+    thick_spec:
+      thickness_keywords: ["12mm", "超厚"]
+      risk:
+        type: "生产工艺"
+        detail: "12mm超厚规格需要特殊模具，初期投入较高"
+        severity: "medium"
+        action: "确认供应商有相应模具或承担开模费用"
+      avoidance: "预算$2000-3000开模费用，确认交货周期"
+  # 竞争风险
+  competition_risk:
+    high_concentration:
+      min_rate: 0.60
+      severity: "high"
+      action: "强化差异化卖点，避免正面竞争"
+    medium_concentration:
+      min_rate: 0.40
+      severity: "medium"
+      action: "突出产品差异化优势"
+    price_war:
+      max_share: 0.60
+      severity: "medium"
+      action: "避免进入主流价格带，选择差异化定位"
+      avoidance_strategy: "避开主流价格带，强调产品独特价值"
+
+# -------------------- 第五步：供应链匹配 --------------------
+supplier_matching:
+  # 评分权重（满分100）
+  scoring_weights:
+    supplier_type: 25
+    return_rate: 25
+    dispute_rate: 20
+    years_in_business: 15
+    response_rate: 10
+    delivery_speed: 5
+  # 评分阈值
+  thresholds:
+    supplier_type:
+      factory_score: 25
+      trader_score: 15
+    return_rate:
+      high:
+        min: 0.85
+        score: 25
+      medium:
+        min: 0.70
+        score: 18
+      low:
+        min: 0.50
+        score: 10
+      poor:
+        score: 5
+    dispute_rate:
+      low:
+        max: 0.01
+        score: 20
+      medium_low:
+        max: 0.02
+        score: 15
+      medium:
+        max: 0.05
+        score: 8
+      high:
+        score: 3
+    years_in_business:
+      experienced:
+        min: 8
+        score: 15
+      moderate:
+        min: 5
+        score: 10
+      average:
+        min: 3
+        score: 6
+      new:
+        score: 3
+    response_rate:
+      fast:
+        min: 0.98
+        score: 10
+      moderate:
+        min: 0.95
+        score: 7
+      slow:
+        score: 4
+  # Mock供应商数据
+  mock_suppliers:
+    yoga_mat:
+      - name: "义乌XX运动用品厂"
+        type: "源头工厂"
+        price: 16.5
+        moq: 500
+        return_rate: 0.85
+        dispute_rate: 0.005
+        years_in_business: 7
+        response_rate: 0.98
+        delivery_speed: 4.7
+        location: "浙江义乌"
+        main_products: "瑜伽垫、健身垫、运动配件"
+        certifications: ["ISO9001", "BSCI", "SGS"]
+      - name: "广州YY贸易公司"
+        type: "贸易商"
+        price: 14.8
+        moq: 100
+        return_rate: 0.62
+        dispute_rate: 0.03
+        years_in_business: 4
+        response_rate: 0.95
+        delivery_speed: 4.2
+        location: "广东广州"
+        main_products: "运动用品、健身器材"
+        certifications: ["ISO9001"]
+      - name: "东莞ZZ实业制造厂"
+        type: "源头工厂"
+        price: 17.2
+        moq: 300
+        return_rate: 0.91
+        dispute_rate: 0.003
+        years_in_business: 10
+        response_rate: 0.99
+        delivery_speed: 4.9
+        location: "广东东莞"
+        main_products: "TPE瑜伽垫、NBR瑜伽垫、橡胶瑜伽垫"
+        certifications: ["ISO9001", "BSCI", "SGS", "SEDEX"]
+    general:
+      - name: "深圳AA电子厂"
+        type: "源头工厂"
+        price: 20.0
+        moq: 500
+        return_rate: 0.88
+        dispute_rate: 0.004
+        years_in_business: 8
+        response_rate: 0.97
+        delivery_speed: 4.6
+        location: "广东深圳"
+        main_products: "电子产品、数码配件"
+        certifications: ["ISO9001", "CE", "FCC"]
+      - name: "杭州BB商贸"
+        type: "贸易商"
+        price: 18.5
+        moq: 200
+        return_rate: 0.70
+        dispute_rate: 0.02
+        years_in_business: 5
+        response_rate: 0.93
+        delivery_speed: 4.3
+        location: "浙江杭州"
+        main_products: "家居用品、日用品"
+        certifications: ["ISO9001"]
+  # 采购建议
+  procurement_advice:
+    lead_time_days_min: 30
+    lead_time_days_max: 45
+    inspection_cost: "¥500-800"
+
+# -------------------- 飞书集成配置 --------------------
+feishu:
+  enabled: true
+  # Webhook URL 从 .env 文件读取 FEISHU_WEBHOOK_URL
+  # 消息卡片标题模板
+  card_title_template: "🎯 选品决策报告：{keyword}"
+  # 是否发送详细报告（true=消息卡片，false=纯文本）
+  send_detailed_report: true
+  # 自动发送：分析完成后自动发送到飞书
+  auto_send: false
+
+# -------------------- 流程控制 --------------------
+workflow:
+  termination:
+    market_failure:
+      final_score: 0
+      action_items: ["市场条件不成熟，建议重新选择品类"]
+    profit_failure:
+      final_score: 30
+      action_items: ["利润空间不足，无法支撑运营"]
+    risk_failure:
+      final_score: 20
+      action_items: ["存在重大风险，不建议进入"]
+
+# -------------------- 第六步：最终决策 --------------------
+final_decision:
+  # 综合评分权重
+  weights:
+    market: 0.25
+    profit: 0.30
+    risk: 0.25
+    supply: 0.20
+  # 风险等级映射（风险越低得分越高）
+  risk_score_map:
+    低危: 90
+    中危: 70
+    高危: 40
+  # 决策阈值
+  decision_thresholds:
+    recommend: 75       # >=75 建议进入
+    wait: 60            # >=60 观望
+  # 关键时间节点
+  time_estimates:
+    sample_confirmation: "2-3周"
+    production: "15-20天"
+    shipping: "30-45天"
+    expected_listing: "2-3个月后"
